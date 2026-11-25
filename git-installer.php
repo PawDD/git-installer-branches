@@ -1,19 +1,20 @@
 <?php
 
 /*
-Plugin Name: Git Installer
-Plugin URI: https://github.com/SayHelloGmbH/git-installer
-Description: Install and Update Plugins and Themes from GitHub, Gitlab and Bitbucket
-Author: Nico Martin - mail@nico.dev
+Plugin Name: Git Installer — Branch Profiles
+Plugin URI: https://github.com/PawDD/git-installer-branches
+Description: Install and update WordPress plugins and themes from Git repositories, with saved GitHub branch profiles.
+Author: Nico Martin; fork maintained by PawDD
 Author URI: https://nico.dev
-Version: 1.3.5
+Version: 1.3.4-branches.1
 Text Domain: shgi
 Domain Path: /languages
+Requires at least: 6.1
 Requires PHP: 7.4
-Tested up to: 6.1.1
+Tested up to: 7.1.3
 License: MIT
-License URI: https://github.com/SayHelloGmbH/git-installer/blob/main/LICENSE
-Update URI: https://update.git-installer.com/infos.php?release=latest
+License URI: https://github.com/nico-martin/git-installer/blob/main/LICENSE
+Update URI: false
 */
 
 defined('ABSPATH') or die();
@@ -69,12 +70,11 @@ sayhelloGitInstaller()->Ecosystem->run();
 sayhelloGitInstaller()->Hooks = new SayHello\GitInstaller\Package\Hooks();
 sayhelloGitInstaller()->Hooks->run();
 
-require_once 'src/plugin-update-checker-5.0/plugin-update-checker.php';
-
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
-
-$gitInstallerChecker = PucFactory::buildUpdateChecker(
-    'https://update.git-installer.com/infos.php?release=latest',
-    __FILE__,
-    'shgi'
-);
+// This locally patched build is maintained manually. Repository package
+// updates remain enabled, but Git Installer itself is updated manually.
+add_filter('site_transient_update_plugins', function ($updates) {
+    if (is_object($updates) && isset($updates->response)) {
+        unset($updates->response[plugin_basename(__FILE__)]);
+    }
+    return $updates;
+}, PHP_INT_MAX);

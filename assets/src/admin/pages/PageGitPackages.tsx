@@ -13,36 +13,163 @@ import {
   PageContent,
   ShadowBox,
 } from '../theme';
+import { apiPost } from '../utils/apiFetch';
 import { VARS } from '../utils/constants';
 import { IGitPackages, ISettings } from '../utils/types';
 import RepositoryListView from './GitPackages/RepositoryListView';
 import AddRepository from './GitPackages/add/AddRepository';
+import DeleteRepository from './GitPackages/delete/DeleteRepository';
 import styles from './PageGitPackages.css';
 import TestForm from './TestForm';
 
 const PageGitPackages = () => {
+  const [deletePicker, setDeletePicker] = React.useState(false);
+  const [deleteRepositoryKey, setDeleteRepositoryKey] = React.useState<
+    string | null
+  >(null);
   const [addPackageModal, setAddPackageModal] = React.useState<boolean>(false);
   const { form, submit, error, loading } = useSettingsForm(
     settingsKeys.filter((key) => key.indexOf('git-packages') === 0)
   );
 
-  const [repositories, setRepositories] = React.useState<IGitPackages>(
+  const [repositories, storeRepositories] = React.useState<IGitPackages>(
     VARS.gitPackages
+  );
+
+  const repositoriesRef = React.useRef(repositories);
+  repositoriesRef.current = repositories;
+
+  // Ignore an older page-entry response after an update or profile operation.
+  const revision = React.useRef(0);
+  const setRepositories = React.useCallback(
+    (value: React.SetStateAction<IGitPackages>) => {
+      revision.current++;
+      storeRepositories(value);
+    },
+    []
+  );
+
+  React.useEffect(() => {
+    const menu = document.querySelector(
+      '#toplevel_page_shgi-git-packages .wp-menu-name'
+    );
+    if (!menu) return;
+    const count = repositories.filter((repo) => repo.updateAvailable).length;
+    menu.querySelector('.update-plugins')?.remove();
+    if (count > 0) {
+      const badge = document.createElement('span');
+      badge.className = `update-plugins count-${count}`;
+      const number = document.createElement('span');
+      number.className = 'plugin-count';
+      number.textContent = String(count);
+      badge.appendChild(number);
+      menu.appendChild(badge);
+    }
+  }, [repositories]);
+
+  const [refreshError, setRefreshError] = React.useState('');
+  const [refreshing, setRefreshing] = React.useState(
+    VARS.gitPackages.some((repo) => repo.provider === 'github')
+  );
+  React.useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      for (const repo of repositoriesRef.current.filter(
+        (r) => r.provider === 'github'
+      )) {
+        if (!active) break;
+        const requestRevision = revision.current;
+        try {
+          setRefreshError('');
+          const result = await apiPost<IGitPackages>(
+            `${
+              VARS.restPluginNamespace
+            }/git-packages-refresh/${encodeURIComponent(repo.key)}/`,
+            {}
+          );
+          if (active && revision.current === requestRevision)
+            storeRepositories((current) =>
+              current.map((item) =>
+                item.key === repo.key
+                  ? result.find((r) => r.key === repo.key) || item
+                  : item
+              )
+            );
+        } catch (error) {
+          if (active)
+            setRefreshError(
+              __(
+                'Could not refresh repositories. Reload this page to retry.',
+                'shgi'
+              )
+            );
+        }
+      }
+      if (active) {
+        setRefreshing(false);
+        // Retry after backoff or a concurrent cron run, and detect later pushes.
+        timer = setTimeout(refresh, 30000);
+      }
+    };
+    refresh();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  const deleteRepository = repositories.find(
+    (repo) => repo.key === deleteRepositoryKey
   );
 
   return (
     <PageContent>
+      {refreshing && (
+        <p role="status">{__('Refreshing branches and versions…', 'shgi')}</p>
+      )}
+      {refreshError && (
+        <FormFeedback type={NOTICE_TYPES.ERROR} message={refreshError} />
+      )}
       {/*<TestForm />*/}
       <Card
         title={__('Git Repositories', 'shgi')}
         rightContent={
           repositories.length !== 0 && (
-            <Button
-              buttonType="primary"
-              onClick={() => setAddPackageModal(true)}
-            >
-              {__('add Repository', 'shgi')}
-            </Button>
+            <div className={styles.repositoryActions}>
+              <Button
+                className={styles.addRepository}
+                buttonType="primary"
+                onClick={() => setAddPackageModal(true)}
+              >
+                {__('add Repository', 'shgi')}
+              </Button>
+              <button
+                type="button"
+                className={styles.deleteRepository}
+                aria-label={__('Delete Repository', 'shgi')}
+                title={__('Delete Repository', 'shgi')}
+                onClick={() =>
+                  repositories.length === 1
+                    ? setDeleteRepositoryKey(repositories[0].key)
+                    : setDeletePicker(true)
+                }
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
+                </svg>
+              </button>
+            </div>
           )
         }
       >
@@ -50,10 +177,11 @@ const PageGitPackages = () => {
           <div className={styles.empty}>
             <p>{__('No repositories have been added yet.', 'shgi')}</p>
             <Button
+              className={styles.addRepository}
               buttonType="primary"
               onClick={() => setAddPackageModal(true)}
             >
-              {__('Add Repository', 'shgi')}
+              {__('add Repository', 'shgi')}
             </Button>
           </div>
         ) : (
@@ -67,6 +195,40 @@ const PageGitPackages = () => {
           ))
         )}
       </Card>
+      {deletePicker && (
+        <ShadowBox
+          title={__('Delete Repository', 'shgi')}
+          close={() => setDeletePicker(false)}
+          size="small"
+        >
+          <div className={styles.deleteRepositoryList}>
+            {repositories.map((repo) => (
+              <Button
+                key={repo.key}
+                onClick={() => {
+                  setDeletePicker(false);
+                  setDeleteRepositoryKey(repo.key);
+                }}
+              >
+                {repo.name}
+              </Button>
+            ))}
+          </div>
+        </ShadowBox>
+      )}
+      {deleteRepository && (
+        <DeleteRepository
+          key={deleteRepository.key}
+          modal
+          setModal={(show) => {
+            if (!show) setDeleteRepositoryKey(null);
+          }}
+          repositoryKey={deleteRepository.key}
+          theme={deleteRepository.theme}
+          name={deleteRepository.name}
+          setRepositories={setRepositories}
+        />
+      )}
       {addPackageModal && (
         <ShadowBox
           title={__('add Repository', 'shgi')}

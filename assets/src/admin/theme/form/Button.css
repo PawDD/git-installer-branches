@@ -19,6 +19,9 @@
 
   &[disabled] {
     pointer-events: none;
+    background: #f0f0f1;
+    border-color: #dcdcde;
+    color: #a7aaad;
   }
 }
 
@@ -32,12 +35,11 @@
 
 .buttonDelete {
   background-color: transparent;
-  border-color: transparent;
-  padding-right: 0;
-  padding-left: 0;
+  border-color: #cc1818;
   color: #cc1818;
 
   &:hover {
+    border-color: #710d0d;
     color: #710d0d;
   }
 }

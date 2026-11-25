@@ -105,11 +105,11 @@ class Bitbucket extends Provider
 				$response['values'],
 				function ($element) use ($folder) {
 					if ($element['type'] !== 'commit_file') return false;
-					if (!str_starts_with($element['path'], $folder)) return false;
+					if ($folder !== '' && strpos($element['path'], $folder) !== 0) return false;
 					if ($element['path'] === 'style.css') return true;
 					$relativePath = substr($element['path'], strlen($folder));
-					if (str_contains($relativePath, '/')) return false;
-					return str_ends_with($relativePath, '.php');
+					if (strpos($relativePath, '/') !== false) return false;
+					return substr($relativePath, -4) === '.php';
 				}
 			)
 		);

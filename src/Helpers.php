@@ -4,7 +4,7 @@ namespace SayHello\GitInstaller;
 
 class Helpers
 {
-    public static string $authAdmin = 'administrator';
+    public static string $authAdmin = 'manage_options';
     private static array $activeNotifications = [];
 
     public static function checkAuth(): bool
@@ -41,7 +41,7 @@ class Helpers
 
         $json = json_decode($resp, true);
 
-        if (!$json) return new \WP_Error('json_parse_error', sprintf(
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($json)) return new \WP_Error('json_parse_error', sprintf(
                 __('Request to %s could not be processed', 'shgi'),
                 '<code>' . $url . '</code>')
         );

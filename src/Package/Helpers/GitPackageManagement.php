@@ -41,10 +41,11 @@ class GitPackageManagement
 
     /**
      * @param $cache bool
+     * @param $flushCache bool Legacy argument retained for compatibility; never flushes caches.
      * @return array Array of key (string) => $gitPackage
      */
 
-    public function getPackages(bool $cache = true, bool $flushCache = true): array
+    public function getPackages(bool $cache = true, bool $flushCache = false): array
     {
         if ($this->packages !== null && $cache) {
             return $this->packages;
@@ -52,10 +53,8 @@ class GitPackageManagement
 
         require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
-        if ($flushCache) {
-            wp_cache_flush();
-            search_theme_directories(true); // flush theme cache
-        }
+        // Repository reads never invalidate WordPress caches. Installed headers
+        // are invalidated by the installer only after files have changed.
 
         $plugins = get_plugins();
         $themes = wp_get_themes();
@@ -96,12 +95,13 @@ class GitPackageManagement
 
     /**
      * @param $cache bool
+     * @param $flushCache bool Legacy argument retained for compatibility; never flushes caches.
      * @return array Array of $gitPackage
      */
 
     public function getPackagesArray(bool $cache = true): array
     {
-        return array_values($this->getPackages($cache));
+        return array_values($this->getPackages($cache, false));
     }
 
     /**
@@ -109,7 +109,7 @@ class GitPackageManagement
      * @return array $gitPackage
      */
 
-    public function getPackage(string $key, bool $cache = false, bool $flushCache = true): ?array
+    public function getPackage(string $key, bool $cache = false, bool $flushCache = false): ?array
     {
         $packages = $this->getPackages($cache, $flushCache);
         if (!array_key_exists($key, $packages)) {
@@ -144,8 +144,6 @@ class GitPackageManagement
     public function updatePackage(string $key, array $data, bool $new = false): ?array
     {
         $packageData = $new ? [] : $this->getPackage($key);
-        Helpers::addLog($key);
-        Helpers::addLog($packageData);
         if ($packageData === null) return null;
 
         $packages = $this->getPackages();
@@ -155,8 +153,6 @@ class GitPackageManagement
         update_option($this->repo_option, $packages);
 
         $this->packages = null;
-        wp_cache_flush();
-        search_theme_directories(true); // flush theme cache
 
         return $newData;
     }

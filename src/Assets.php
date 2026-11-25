@@ -53,8 +53,15 @@ class Assets
 
     public function addAdminAssets()
     {
+        // Settings and deployment keys must never be embedded for other users.
+        if (!Helpers::checkAuth()) return;
         $script_version = sayhelloGitInstaller()->version;
         $dir_uri = trailingslashit(plugin_dir_url(sayhelloGitInstaller()->file));
+        $plugin_dir = plugin_dir_path(sayhelloGitInstaller()->file);
+        $admin_css_path = $plugin_dir . 'assets/dist/admin.css';
+        $admin_js_path = $plugin_dir . 'assets/dist/admin.js';
+        $admin_css_version = file_exists($admin_css_path) ? (string) filemtime($admin_css_path) : $script_version;
+        $admin_js_version = file_exists($admin_js_path) ? (string) filemtime($admin_js_path) : $script_version;
 
         wp_enqueue_media();
         wp_enqueue_style('wp-components');
@@ -85,7 +92,21 @@ class Assets
             sayhelloGitInstaller()->prefix . '-admin-style',
             $dir_uri . 'assets/dist/admin.css',
             [sayhelloGitInstaller()->prefix . '-roboto'],
-            $script_version
+            $admin_css_version
+        );
+
+        // Keep the update badge distinct from the highlighted menu item.
+        global $_wp_admin_css_colors;
+        $color_scheme = get_user_option('admin_color') ?: 'fresh';
+        $menu_background = sanitize_hex_color($_wp_admin_css_colors[$color_scheme]->colors[0] ?? '#1d2327') ?: '#1d2327';
+        $menu_id = '#toplevel_page_' . sayhelloGitInstaller()->prefix . '-git-packages';
+        wp_add_inline_style(
+            sayhelloGitInstaller()->prefix . '-admin-style',
+            "#adminmenu {$menu_id} > a.current .update-plugins,"
+            . "#adminmenu {$menu_id} > a.wp-has-current-submenu .update-plugins,"
+            . "#adminmenu {$menu_id}:hover > a .update-plugins,"
+            . "#adminmenu {$menu_id} > a:focus .update-plugins"
+            . "{background-color:{$menu_background};color:#fff}"
         );
 
         wp_enqueue_script(
@@ -97,7 +118,7 @@ class Assets
                 'wp-components',
                 'wp-i18n',
             ],
-            $script_version,
+            $admin_js_version,
             true
         );
 

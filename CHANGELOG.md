@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.3.4-branches.1
+
+First fork release candidate; publication remains a separate step.
+
+- Saved GitHub branch profiles, active-branch switching and per-branch versions.
+- Background metadata, active-branch webhooks and HTTP method compatibility.
+- Port upstream PR #97 (detailed update errors and a 10-second notification),
+  rendering error messages as text rather than interpreting them as HTML.
+
+- Abort failed or partial staging before replacing installed files. Preserve
+  recovery backups and report failed restoration separately; clean staging,
+  owned maintenance state and deployment leases in finally blocks.
+- Replace the public archive proxy with a server-side WP_Upgrader download hook.
+  Provider credentials remain out of package URLs. Retire direct downloads with
+  HTTP 410 and replace legacy update URLs during cached update reads.
+- Validate archive origins, redirect credential boundaries, paths, symlinks,
+  package headers and size limits. Share transport between manual and native
+  WordPress updates using private temporary storage.
+- Use atomic SQL leases for metadata, deployments and build-tool checks. Retain
+  throttling and exact-owner release, including after stale-lease recovery.
+- Keep GitLab/Bitbucket update-header reads cache-only as well. Restrict admin
+  scripts/settings to administrators and stop logging full package records.
+- Preserve PHP 7.4 compatibility without PHP 8-only string functions. Declare
+  WordPress 6.1 minimum, avoid early translation of plugin metadata, and refresh
+  stored metadata when switching version schemes.
+- Identify the fork in WordPress plugin metadata while retaining its directory
+  and configuration identifiers.
+- Preserve original attribution and bundle third-party JavaScript license notices.
+- Update UUID, Babel runtime and Lodash dependencies. Add CI, filesystem-failure,
+  archive, HTTP fallback and real WordPress/SQL-concurrency regression coverage.
+- Local verification: nine PHP suites, 105 metadata checks, 57 tool checks,
+  11 badge checks and HTTP fallback suite passed. Docker integration passed on
+  WordPress 6.1.1 / PHP 7.4.33 and WordPress 7.1.3 / PHP 8.2.35, including native
+  plugin installation, eight-worker contention and zero-HTTP cache reads.
+  Production ZIP integrity, metadata and source equality are checked by the
+  release verifier. No deployment or tests on the maintainer's live site.
+
+
+## Original project history
+
 ## 1.3.4
 - Fix for a PHP notice "Function _load_textdomain_just_in_time was called incorrectly"
 

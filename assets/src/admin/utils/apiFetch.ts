@@ -31,17 +31,31 @@ const authFetch = <T>({
   body?: Record<string, any>;
 }): Promise<T> =>
   new Promise((resolve, reject) => {
-    fetch(VARS.restBase + path, {
-      method,
-      ...(method === 'POST' || method === 'PUT'
-        ? { body: JSON.stringify(body) }
-        : {}),
-      headers: {
-        ...headers,
-        'Content-Type': 'application/json',
-        'X-WP-Nonce': VARS.nonce,
-      },
-    })
+    const request = (override = false) =>
+      fetch(VARS.restBase + path, {
+        method: override ? 'POST' : method,
+        ...(method === 'POST' || method === 'PUT'
+          ? { body: JSON.stringify(body) }
+          : {}),
+        headers: {
+          ...headers,
+          ...(override ? { 'X-HTTP-Method-Override': method } : {}),
+          'Content-Type': 'application/json',
+          'X-WP-Nonce': VARS.nonce,
+        },
+      });
+
+    request()
+      .then((resp) => {
+        // Retry only when the server explicitly rejects the HTTP method.
+        if (
+          (method === 'PUT' || method === 'DELETE') &&
+          (resp.status === 405 || resp.status === 501)
+        ) {
+          return request(true);
+        }
+        return resp;
+      })
       .then((resp) => Promise.all([resp, resp.json()]))
       .then(([resp, data]) =>
         resp.status < 300 ? resolve(data) : reject(data.message)

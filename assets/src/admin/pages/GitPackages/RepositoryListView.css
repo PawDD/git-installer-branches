@@ -1,10 +1,12 @@
 .root {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
 }
 
 .infos {
   flex-grow: 1;
+  min-width: 0;
 
   p {
     margin: 0.8em 0 0 0;
@@ -19,6 +21,8 @@
   display: flex;
   flex-direction: column;
   margin-left: 2rem;
+  width: 220px;
+  flex: 0 0 220px;
 
   & > * + * {
     margin-top: 1em;
@@ -58,10 +62,132 @@
   margin-right: 0.2em;
 }
 
+.targetVersion {
+  font-size: 0.8rem;
+}
+
+.profiles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0;
+}
+
+.profileHeading {
+  color: #1d2327;
+  font-size: 0.85rem;
+}
+
+.profileHelp {
+  margin: 0;
+  color: #646970;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.profileActive {
+  border-color: #2271b1;
+  background: #f6faff;
+}
+
+.profileName {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+  color: #2c3338;
+  font-size: 0.8rem;
+}
+
+.profileName small {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  background: #e0f0e5;
+  color: #14532d;
+  font-size: 0.65rem;
+}
+
+.profileUpdate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.profileTargetVersion {
+  color: #646970;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.profile button.removeProfile {
+  align-self: center;
+  border: none;
+}
+
+.addProfile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  max-width: 360px;
+}
+
+.addProfile label {
+  font-weight: 600;
+}
+
+.addProfile select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.addProfile button,
+.profile button:not(.removeProfile) {
+  width: 100%;
+}
+
 .webhookUpdate {
   font-size: 0.7rem;
   display: flex;
   align-items: center;
+}
+
+.webhookInfo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  margin-right: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: #646970;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+
+  &:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+  }
 }
 
 .webhookUpdateInput {
@@ -73,6 +199,7 @@
 .postupdateHook {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   margin-top: 1.5em !important;
   gap: 1rem;
 
@@ -124,4 +251,39 @@
   .logButtonIcon {
     transform: scale(1.2) translateY(10%);
   }
+}
+
+@media (max-width: 782px) {
+  .root {
+    flex-direction: column;
+  }
+
+  .controls {
+    width: 100%;
+    flex-basis: auto;
+    margin: 1.5rem 0 0;
+  }
+}
+
+.addProfile button:disabled {
+  background: #f0f0f1;
+  border-color: #dcdcde;
+  color: #646970;
+  cursor: default;
+}
+
+.profileStatus {
+  margin-left: 0.4em;
+  color: #996800;
+  cursor: help;
+}
+
+.profileMissing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  color: #8a2424;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }

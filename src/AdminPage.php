@@ -11,7 +11,7 @@ class AdminPage
 
     public function __construct()
     {
-        $this->capability = 'administrator';
+        $this->capability = Helpers::$authAdmin;
         $this->menu = [];
     }
 
@@ -31,6 +31,13 @@ class AdminPage
         $menuItems = $this->getMenuItems();
         $this->settings_parent = sayhelloGitInstaller()->prefix . '-' . array_key_first($menuItems);
         $this->menu_title = __('Git Installer', 'shgi');
+        $updateCount = sayhelloGitInstaller()->Updater->getAvailableUpdateCount();
+        if ($updateCount > 0) {
+            $this->menu_title .= sprintf(
+                ' <span class="update-plugins count-%1$d"><span class="plugin-count">%1$d</span></span>',
+                $updateCount
+            );
+        }
 
         add_menu_page(
             sayhelloGitInstaller()->name,

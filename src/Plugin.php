@@ -35,14 +35,8 @@ class Plugin
         if (!isset(self::$instance)) {
             self::$instance = new Plugin();
 
-            if (get_option(sayhelloGitInstaller()->option_key)) {
-                $data = get_option(sayhelloGitInstaller()->option_key);
-            } elseif (function_exists('get_plugin_data')) {
-                $data = get_plugin_data($file);
-            } else {
-                require_once ABSPATH . 'wp-admin/includes/plugin.php';
-                $data = get_plugin_data($file);
-            }
+            if (!function_exists('get_plugin_data')) require_once ABSPATH . 'wp-admin/includes/plugin.php';
+            $data = get_plugin_data($file, false, false);
 
             self::$instance->name = $data['Name'];
             self::$instance->version = $data['Version'];
@@ -88,9 +82,9 @@ class Plugin
     {
 
         $db_data = get_option(sayhelloGitInstaller()->option_key);
-        $file_data = get_plugin_data(sayhelloGitInstaller()->file);
+        $file_data = get_plugin_data(sayhelloGitInstaller()->file, false, false);
 
-        if (!$db_data || version_compare($file_data['Version'], $db_data['Version'], '>')) {
+        if (!$db_data || $file_data['Version'] !== $db_data['Version']) {
 
             sayhelloGitInstaller()->name = $file_data['Name'];
             sayhelloGitInstaller()->version = $file_data['Version'];

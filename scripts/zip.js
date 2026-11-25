@@ -1,45 +1,38 @@
 const fs = require('fs');
-const pkg = require('../package.json');
-const version = pkg.version;
-const name = pkg.name;
-const archiveName = `${name}-${version.replace(
-  /\./g,
-  '-'
-)}-${new Date().getTime()}`;
-
 const archiver = require('archiver');
-const output = fs.createWriteStream(`releases/${archiveName}.zip`);
-const archive = archiver('zip', {
-  zlib: { level: 9 },
-});
+const pkg = require('../package.json');
+const prefix = `${pkg.name}/`;
 
+fs.mkdirSync('releases', { recursive: true });
+const output = fs.createWriteStream(`releases/${pkg.name}-${pkg.version}.zip`);
+const archive = archiver('zip', { zlib: { level: 9 } });
 output.on('close', () =>
-  console.log(
-    'archiver has been finalized and the output file descriptor has closed.'
-  )
+  console.log(`Installer created: ${output.path} (${archive.pointer()} bytes)`)
 );
-output.on('end', () => console.log('Data has been drained'));
+output.on('error', (err) => {
+  throw err;
+});
 archive.on('warning', (err) => {
-  if (err.code === 'ENOENT') {
-    console.log(err);
-  } else {
-    throw err;
-  }
+  throw err;
 });
 archive.on('error', (err) => {
   throw err;
 });
-
 archive.pipe(output);
 
-archive.file('LICENSE', { name: 'LICENSE' });
-archive.file('readme.txt', { name: 'readme.txt' });
-archive.file('git-installer.php', { name: 'git-installer.php' });
-archive.directory('assets/dist/', true);
-archive.directory('src/', true);
-archive.directory('public/', true);
-
-archive
-  .finalize()
-  .then((resp) => console.log(resp))
-  .catch((e) => console.error(e));
+for (const file of [
+  'LICENSE',
+  'THIRD-PARTY-LICENSES.txt',
+  'readme.txt',
+  'git-installer.php',
+  'assets/react.production.min.js',
+  'assets/react-dom.production.min.js',
+]) {
+  archive.file(file, { name: prefix + file });
+}
+for (const directory of ['assets/dist', 'assets/fonts', 'src', 'public']) {
+  archive.directory(directory, prefix + directory);
+}
+archive.finalize().catch((err) => {
+  throw err;
+});

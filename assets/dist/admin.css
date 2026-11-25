@@ -537,6 +537,9 @@
 
   .Button__button--8vezx[disabled] {
     pointer-events: none;
+    background: #f0f0f1;
+    border-color: #dcdcde;
+    color: #a7aaad;
   }
 
 .Button__buttonPrimary--Yhi2B:not([disabled]) {
@@ -549,13 +552,12 @@
 
 .Button__buttonDelete--m6b-E {
   background-color: transparent;
-  border-color: transparent;
-  padding-right: 0;
-  padding-left: 0;
+  border-color: #cc1818;
   color: #cc1818;
 }
 
 .Button__buttonDelete--m6b-E:hover {
+    border-color: #710d0d;
     color: #710d0d;
   }
 
@@ -1017,10 +1019,12 @@
 .RepositoryListView__root--GosH1 {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
 }
 
 .RepositoryListView__infos--DY-zk {
   flex-grow: 1;
+  min-width: 0;
 }
 
 .RepositoryListView__infos--DY-zk p {
@@ -1035,6 +1039,8 @@
   display: flex;
   flex-direction: column;
   margin-left: 2rem;
+  width: 220px;
+  flex: 0 0 220px;
 }
 
 .RepositoryListView__controls---jQXJ > * + * {
@@ -1074,11 +1080,143 @@
   margin-right: 0.2em;
 }
 
+.RepositoryListView__targetVersion--vmHlg {
+  font-size: 0.8rem;
+}
+
+.RepositoryListView__profiles--O7r\+I {
+  display: flex;
+  flex-direction: column;
+  grid-gap: 0.4rem;
+  gap: 0.4rem;
+  margin-top: 0;
+}
+
+.RepositoryListView__profileHeading--J9rBo {
+  color: #1d2327;
+  font-size: 0.85rem;
+}
+
+.RepositoryListView__profileHelp---tVAw {
+  margin: 0;
+  color: #646970;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.RepositoryListView__profile--O6geM {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  grid-gap: 0.5rem;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.RepositoryListView__profileActive--I7Bi\+ {
+  border-color: #2271b1;
+  background: #f6faff;
+}
+
+.RepositoryListView__profileName--wogLP {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-gap: 0.5rem;
+  gap: 0.5rem;
+  word-wrap: anywhere;
+  color: #2c3338;
+  font-size: 0.8rem;
+}
+
+.RepositoryListView__profileName--wogLP small {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  background: #e0f0e5;
+  color: #14532d;
+  font-size: 0.65rem;
+}
+
+.RepositoryListView__profileUpdate--kxMUb {
+  display: flex;
+  flex-direction: column;
+  grid-gap: 0.2rem;
+  gap: 0.2rem;
+}
+
+.RepositoryListView__profileTargetVersion--Sz4WE {
+  color: #646970;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.RepositoryListView__profile--O6geM button.RepositoryListView__removeProfile--IO3gB {
+  align-self: center;
+  border: none;
+}
+
+.RepositoryListView__addProfile--5xp4i {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  grid-gap: 0.4rem;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  max-width: 360px;
+}
+
+.RepositoryListView__addProfile--5xp4i label {
+  font-weight: 600;
+}
+
+.RepositoryListView__addProfile--5xp4i select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.RepositoryListView__addProfile--5xp4i button,
+.RepositoryListView__profile--O6geM button:not(.RepositoryListView__removeProfile--IO3gB) {
+  width: 100%;
+}
+
 .RepositoryListView__webhookUpdate--Ot0f3 {
   font-size: 0.7rem;
   display: flex;
   align-items: center;
 }
+
+.RepositoryListView__webhookInfo--giAeq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  margin-right: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: #646970;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.RepositoryListView__webhookInfo--giAeq.RepositoryListView__focus-visible--NM22A {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+  }
+
+.RepositoryListView__webhookInfo--giAeq:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+  }
 
 .RepositoryListView__webhookUpdateInput--8bGVT {
   margin-left: 1em;
@@ -1089,6 +1227,7 @@
 .RepositoryListView__postupdateHook--C4hQc {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   margin-top: 1.5em !important;
   grid-gap: 1rem;
   gap: 1rem;
@@ -1142,6 +1281,42 @@
 .RepositoryListView__logButton--yC3VP .RepositoryListView__logButtonIcon--IT2f\+ {
     transform: scale(1.2) translateY(10%);
   }
+
+@media (max-width: 782px) {
+  .RepositoryListView__root--GosH1 {
+    flex-direction: column;
+  }
+
+  .RepositoryListView__controls---jQXJ {
+    width: 100%;
+    flex-basis: auto;
+    margin: 1.5rem 0 0;
+  }
+}
+
+.RepositoryListView__addProfile--5xp4i button:disabled {
+  background: #f0f0f1;
+  border-color: #dcdcde;
+  color: #646970;
+  cursor: default;
+}
+
+.RepositoryListView__profileStatus--vNOIv {
+  margin-left: 0.4em;
+  color: #996800;
+  cursor: help;
+}
+
+.RepositoryListView__profileMissing--AJEPh {
+  display: flex;
+  flex-direction: column;
+  grid-gap: 0.35rem;
+  gap: 0.35rem;
+  margin: 0;
+  color: #8a2424;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
 
 .RepositoryUpdateLog__log--SvTIk {
 }
@@ -1231,4 +1406,57 @@ ul.PageGitPackages__tierList--oMq49 {
 ul.PageGitPackages__tierList--oMq49 li + li {
     margin-top: 0.5em;
   }
+
+.PageGitPackages__repositoryActions---Qd0H {
+  display: flex;
+  align-items: center;
+  grid-gap: 8px;
+  gap: 8px;
+  width: 220px;
+}
+
+.PageGitPackages__repositoryActions---Qd0H .PageGitPackages__addRepository--NpXLh {
+  flex: 1;
+}
+
+.PageGitPackages__addRepository--NpXLh {
+  font-weight: 700;
+}
+
+.PageGitPackages__deleteRepository--DkMnn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  flex: 0 0 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #cc1818;
+  cursor: pointer;
+}
+
+.PageGitPackages__deleteRepository--DkMnn:hover {
+    color: #710d0d;
+    background: #fbeaea;
+  }
+
+.PageGitPackages__deleteRepository--DkMnn.PageGitPackages__focus-visible--ey58j {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+.PageGitPackages__deleteRepository--DkMnn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+.PageGitPackages__deleteRepositoryList--Wvy1a {
+  display: flex;
+  flex-direction: column;
+  grid-gap: 8px;
+  gap: 8px;
+}
 

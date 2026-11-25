@@ -1,14 +1,18 @@
 {
   "name": "git-installer",
-  "version": "1.3.4",
+  "version": "1.3.4-branches.1",
   "scripts": {
     "dev": "webpack --mode development --watch",
     "prod": "webpack --mode production",
-    "build-release": "npm run prod && node scripts/zip.js"
+    "build-release": "npm run prod && node scripts/zip.js",
+    "test": "php scripts/test-php.php && npm run test:admin",
+    "test:admin": "node tests/admin-update-badge.cjs && node tests/http-method-fallback.cjs && node tests/update-error-notices.cjs",
+    "verify-release": "python3 scripts/verify-release.py",
+    "check-publication": "python3 scripts/check-publication.py"
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com:SayHelloGmbH/git-installer.git"
+    "url": "git+https://github.com/PawDD/git-installer-branches.git"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.5.15",
@@ -19,7 +23,7 @@
     "react-dom": "^17.0.1",
     "react-hook-form": "^7.35.0",
     "react-popper": "^2.3.0",
-    "uuid": "^8.3.2"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "@babel/core": "^7.12.10",
@@ -57,11 +61,11 @@
     "webpack-livereload-plugin": "^3.0.2"
   },
   "author": "Nico Martin",
-  "license": "hello@sayhello.ch",
+  "license": "MIT",
   "bugs": {
-    "url": "https://github.com/SayHelloGmbH/git-installer/issues"
+    "url": "https://github.com/PawDD/git-installer-branches/issues"
   },
-  "homepage": "https://github.com/SayHelloGmbH/git-installer/blob/main/README.md",
+  "homepage": "https://github.com/PawDD/git-installer-branches#readme",
   "babel": {
     "presets": [
       "@babel/preset-env"
@@ -74,5 +78,14 @@
       "^@wordpress/(.*)$",
       "^[./]"
     ]
-  }
+  },
+  "overrides": {
+    "lodash": "^4.18.1"
+  },
+  "contributors": [
+    {
+      "name": "PawDD",
+      "url": "https://github.com/PawDD"
+    }
+  ]
 }

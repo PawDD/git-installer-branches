@@ -4,6 +4,8 @@ namespace SayHello\GitInstaller\Package;
 
 use SayHello\GitInstaller\Package\Helpers\GitPackageManagement;
 
+require_once __DIR__ . '/PackageArchive.php';
+
 class Updater
 {
     public array $pluginFiles = [];
@@ -28,6 +30,22 @@ class Updater
         }
 
         add_action('upgrader_process_complete', [$this, 'purge'], 10, 2);
+        add_filter('upgrader_pre_download', [$this, 'preDownload'], 10, 4);
+    }
+
+    public function getAvailableUpdateCount(): int
+    {
+        $count = 0;
+        foreach ($this->packages->getPackages(true, false) as $package) {
+            if (($package['provider'] ?? '') !== 'github' || !empty($package['theme']) || empty($package['version'])) {
+                continue;
+            }
+            $version = sayhelloGitInstaller()->GitPackages->getBranchVersion($package, $package['activeBranch']);
+            if ($version && version_compare($package['version'], $version, '<')) {
+                $count++;
+            }
+        }
+        return $count;
     }
 
     private function getPackagePluginFiles(): array
@@ -36,14 +54,14 @@ class Updater
             return $this->pluginFiles;
         }
 
-        $keys = array_keys($this->packages->getPackages(false));
+        $keys = array_keys($this->packages->getPackages(true, false));
         $plugins = array_keys(get_plugins());
 
         $return = [];
         foreach ($keys as $key) {
             $file = null;
             foreach ($plugins as $plugin) {
-                if (str_starts_with($plugin, $key)) {
+                if (strpos($plugin, $key . '/') === 0) {
                     $file = $plugin;
                 }
             }
@@ -67,7 +85,9 @@ class Updater
         }
 
         $headers = $this->getNewPackageHeaders($args->slug);
-        $package = $this->packages->getPackage($args->slug);
+        $package = $this->packages->getPackage($args->slug, true, false);
+
+        if (!$headers) return $res;
 
         $res = new \stdClass();
 
@@ -119,17 +139,9 @@ class Updater
 
     private function getNewPackageHeaders($key)
     {
-        $transientKey = self::getTransientKey($key);
-        $transient = get_site_transient($transientKey);
-
-        if ($transient) {
-            return $transient;
-        }
-
-        $headers = sayhelloGitInstaller()->GitPackages->loadNewPackageHeaders($key);
-        set_site_transient($transientKey, $headers, 60 * 60 * 6);
-
-        return $headers;
+        $package = $this->packages->getPackage($key, true, false);
+        if (!$package) return [];
+        return sayhelloGitInstaller()->GitPackages->getBranchHeaders($package, $package['activeBranch']);
     }
 
     public function updatePlugins($transient)
@@ -142,13 +154,15 @@ class Updater
 
         foreach ($this->getPackagePluginFiles() as $key => $file) {
 
+            // Scrub legacy credential-bearing URLs even while metadata is cold.
+            if (isset($transient->response[$file])) $transient->response[$file]->package = $this->getPackageZipUrl($key);
             $newHeaders = $this->getNewPackageHeaders($key);
             $oldHeaders = $plugins[$file];
 
             if ($newHeaders
                 && version_compare($oldHeaders['Version'], $newHeaders['version'], '<')
                 && version_compare($newHeaders['requires-at-least'], get_bloginfo('version'), '<=')
-                && version_compare($newHeaders['requires-php'], PHP_VERSION, '<')
+                && (!$newHeaders['requires-php'] || version_compare($newHeaders['requires-php'], PHP_VERSION, '<='))
             ) {
                 $res = new \stdClass();
                 $res->slug = $key;
@@ -160,6 +174,8 @@ class Updater
 
                 $transient->response[$file] = $res;
 
+            } elseif ($newHeaders) {
+                unset($transient->response[$file]);
             }
         }
 
@@ -175,19 +191,20 @@ class Updater
         foreach (
             array_keys(
                 array_filter(
-                    $this->packages->getPackages(false),
+                    $this->packages->getPackages(true, false),
                     function ($p) {
                         return $p['theme'];
                     }
                 )
             ) as $key
         ) {
+            if (isset($transient->response[$key])) $transient->response[$key]['package'] = $this->getPackageZipUrl($key);
             $newHeaders = $this->getNewPackageHeaders($key);
             $theme = wp_get_theme($key);
             if ($newHeaders
                 && version_compare($theme->Version, $newHeaders['version'], '<')
                 && version_compare($newHeaders['requires-at-least'], get_bloginfo('version'), '<=')
-                && version_compare($newHeaders['requires-php'], PHP_VERSION, '<')
+                && (!$newHeaders['requires-php'] || version_compare($newHeaders['requires-php'], PHP_VERSION, '<='))
             ) {
                 $res = [
                     'slug' => $key,
@@ -198,6 +215,8 @@ class Updater
                 ];
 
                 $transient->response[$key] = $res;
+            } elseif ($newHeaders) {
+                unset($transient->response[$key]);
             }
         }
 
@@ -217,19 +236,28 @@ class Updater
 
     public function getPackageZipUrl($key)
     {
-        $package = $this->packages->getPackage($key);
-        $provider = sayhelloGitInstaller()->GitPackages::getProvider($package['provider']);
-        if (!$provider) {
-            return;
-        }
+        $package = $this->packages->getPackage($key, true, false);
+        if (!$package) return '';
+        // An internal identifier, never a URL containing provider credentials.
+        return 'shgi-package://' . rawurlencode($key) . '/' . rawurlencode($package['activeBranch']);
+    }
 
-        $data = base64_encode(json_encode([
-            'key' => $key,
-            'zipUrl' => $package['branches'][$package['activeBranch']]['zip'],
-            'authHeader' => $provider->getAuthHeader(),
-            'dir' => $package['dir'],
-        ]));
-        return trailingslashit(sayhelloGitInstaller()->url) . "public/fetchPackageZip.php?data={$data}";
+    public function preDownload($reply, $uri, $upgrader, $hookExtra = [])
+    {
+        if ($reply !== false || strpos($uri, 'shgi-package://') !== 0) return $reply;
+        $parts = explode('/', substr($uri, strlen('shgi-package://')));
+        if (count($parts) !== 2) return new \WP_Error('shgi_package_invalid', 'Invalid package identifier.');
+        $package = $this->packages->getPackage(rawurldecode($parts[0]), true, false);
+        if (!$package || $uri !== $this->getPackageZipUrl($package['key'])) {
+            return new \WP_Error('shgi_package_stale', 'The saved package or active branch has changed. Refresh updates and try again.');
+        }
+        $cap = !empty($package['theme']) ? 'update_themes' : 'update_plugins';
+        if (!current_user_can($cap) && !wp_doing_cron() && !(defined('WP_CLI') && WP_CLI)) {
+            return new \WP_Error('shgi_package_forbidden', 'You may not update this package.');
+        }
+        $provider = GitPackages::getProvider($package['provider']);
+        if (!$provider) return new \WP_Error('shgi_provider_missing', 'The repository provider is unavailable.');
+        return PackageArchive::forUpgrader($package, $provider);
     }
 
     public function purge($upgrader, $options)
@@ -249,7 +277,7 @@ class Updater
                 $this->packages->getPackages(false)
             ) as $key
         ) {
-            delete_transient(self::getTransientKey($key));
+            delete_site_transient(self::getTransientKey($key));
         }
     }
 }

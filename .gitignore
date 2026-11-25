@@ -1,2 +1,11 @@
 node_modules/
 releases/
+.DS*
+
+# Local working instructions and site configuration
+AGENTS.md
+/docs/FORK-PREPARATION.md
+.env
+.env.*
+wp-config.php
+*.log

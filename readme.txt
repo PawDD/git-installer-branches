@@ -1,61 +1,41 @@
-=== Git Installer ===
+=== Git Installer — Branch Profiles ===
 Contributors: nico_martin, sayhellogmbh
 Donate link: https://github.com/sponsors/SayHelloGmbH/
 License: MIT
 Tags: Git, Github, Gitlab, Bitbucket
-Tested up to: 6.1
-Stable tag: 1.3.4
+Tested up to: 7.1.3
+Stable tag: 1.3.4-branches.1
+Requires at least: 6.1
 Requires PHP: 7.4
 
-Install and update WordPress themes and plugins directly from your Git repository via GitHub, Gitlab or Bitbucket.
+Saved GitHub branch profiles for switching deployed variants of WordPress plugins and themes, with background repository metadata refreshes.
 
 == Description ==
 
-"Git Installer" works with public and private repositories, different branches, subdirectories and even allows automated updates via webhooks. Furthermore, plugins or themes are automatically recognised and validated and it also supports must use plugins and multisite installations.
+This fork of Git Installer adds saved GitHub branch profiles, active-profile
+switching and per-branch versions. GitLab and Bitbucket retain their existing
+repository installation and update support. Profiles deploy into the same
+configured directory and do not create separate environments or restore databases.
 
-### Features
-* **Install and update Plugins from Git repositories**
-* **Provider**
-* * GitHub
-* * Gitlab
-* * Bitbucket
-* **Webhook updates**
-* **Integrated WordPress update process**: View pending updates directly in the WordPress overview and update them individually or as a bulk update.
-* **Private Repositories**
-* **Must Use Plugin support**: *[https://wordpress.org/support/article/must-use-plugins/](https://wordpress.org/support/article/must-use-plugins/)*
-* **Branches**: use any branch
-* **Multisite**
-* **Install from subdirectories**
-* **Check directory**: Validates a Repository and checks wether a valid WordPress theme or plugin is found.
+Admin pages and update counters use stored metadata. Background refreshes preserve
+saved configuration on API failures. GitHub webhooks update only the active branch.
+Servers rejecting PUT or DELETE with HTTP 405/501 get one POST override retry.
 
-### Webhook updates
+Downloads run server-side through WordPress. Archives are staged, checked and
+limited before deployment, with backup restoration on replacement failure.
+The PHP ZIP extension is required. Composer/npm are optional for selected hooks.
+Git Installer itself uses manual ZIP updates; managed packages retain updates.
 
-"Git Installer" enables updates to be carried out automatically via a webhook. For each package, a "Webhook Update URL" is created, which must be deposited with the respective provider.
+This is a prepared release candidate. See the repository README for installation,
+verification results, webhook credentials and known limitations:
+https://github.com/PawDD/git-installer-branches#readme
 
-#### GitHub
-*Repository -> Settings -> Webhooks -> Add webhook:*
-- Payload URL: the Webhook Update URL
-- Content type: application/x-www-form-urlencoded
-- Secret: none
-- Which events would you like to trigger this webhook?: Just the push event
+== Installation ==
 
-#### Gitlab
-*Repository -> Settings -> Webhooks:*
-- URL: the Webhook Update URL
-- Trigger: Push events (Branch name should match the branch you are using, blank works as well)
-- Secret token: none
-- SSL verification: checked
-
-#### Bitbucket
-*Repository -> Repository settings -> Workflow -> Webhooks -> Add webhook:*
-- Title: choose your own
-- URL: the Webhook Update URL
-- Active: checked
-- SSL/TLS: unchecked
-- Triggers: Repository > Push
-
-### Hooks
-Read more about the available hooks on Github: [https://github.com/SayHelloGmbH/git-installer#hooks](https://github.com/SayHelloGmbH/git-installer#hooks)
+1. Back up the site and test on staging.
+2. Upload the built git-installer ZIP using the WordPress plugin installer.
+3. Replace an existing Git Installer rather than running another copy alongside it.
+4. Configure the provider and repository, then add GitHub branch profiles.
 
 == Frequently Asked Questions ==
 
@@ -69,4 +49,4 @@ Read more about the available hooks on Github: [https://github.com/SayHelloGmbH/
 
 == Changelog ==
 
-[https://github.com/SayHelloGmbH/git-installer#changelog](https://github.com/SayHelloGmbH/git-installer#changelog)
+[https://github.com/PawDD/git-installer-branches/blob/main/CHANGELOG.md](https://github.com/PawDD/git-installer-branches/blob/main/CHANGELOG.md)

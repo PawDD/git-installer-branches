@@ -64,7 +64,7 @@ export const ToastProvider = ({ children }: { children: any }) => {
               type={toast.type}
               key={toast.id}
             >
-              <p dangerouslySetInnerHTML={{ __html: toast.message }} />
+              <p>{toast.message}</p>
               <button
                 className={styles.remove}
                 onClick={() => removeToast(toast.id)}

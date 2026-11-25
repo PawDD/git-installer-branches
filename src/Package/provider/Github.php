@@ -71,10 +71,24 @@ class Github extends Provider
     private static function getBranches($owner, $repo, $defaultBranch)
     {
         $apiUrl = "https://api.github.com/repos/{$owner}/{$repo}";
-        $apiBranchesUrl = "{$apiUrl}/branches";
-        $auth = self::authenticateRequest($apiBranchesUrl);
-        $response = Helpers::getRestJson($auth[0], $auth[1]);
-        if (is_wp_error($response)) return $response;
+        $response = [];
+        $page = 1;
+        do {
+            $apiBranchesUrl = "{$apiUrl}/branches?per_page=100&page={$page}";
+            $auth = self::authenticateRequest($apiBranchesUrl);
+            $batch = Helpers::getRestJson($auth[0], $auth[1]);
+            if (is_wp_error($batch)) return $batch;
+            if (!is_array($batch) || array_values($batch) !== $batch) {
+                return new \WP_Error('shgi_branch_list_invalid', __('The branch list could not be read completely.', 'shgi'));
+            }
+            foreach ($batch as $branch) {
+                if (!is_array($branch) || !isset($branch['name']) || !is_string($branch['name']) || $branch['name'] === '') {
+                    return new \WP_Error('shgi_branch_list_invalid', __('The branch list could not be read completely.', 'shgi'));
+                }
+            }
+            $response = array_merge($response, $batch);
+            $page++;
+        } while (count($batch) === 100);
 
         $branches = [];
         foreach ($response as $branch) {
@@ -91,32 +105,66 @@ class Github extends Provider
 
     private static function getRepoFolderFiles($owner, $repo, $branch, $folder = '')
     {
-        $auth = self::authenticateRequest("https://api.github.com/repos/{$owner}/{$repo}/git/trees/{$branch}?recursive=1");
+        $encodedBranch = rawurlencode($branch);
+        $apiUrl = "https://api.github.com/repos/{$owner}/{$repo}";
+        $auth = self::authenticateRequest("{$apiUrl}/branches/{$encodedBranch}");
+        $auth[1]['headers']['Cache-Control'] = 'no-cache';
+        $branchResponse = wp_remote_get($auth[0], $auth[1]);
+        if (is_wp_error($branchResponse)) return $branchResponse;
+        $code = wp_remote_retrieve_response_code($branchResponse);
+        if ($code === 404) {
+            // GitHub also returns 404 for inaccessible private repositories.
+            $repoAuth = self::authenticateRequest($apiUrl);
+            $repoResponse = wp_remote_get($repoAuth[0], $repoAuth[1]);
+            if (!is_wp_error($repoResponse) && wp_remote_retrieve_response_code($repoResponse) === 200) {
+                return new \WP_Error('shgi_branch_missing', __('This branch no longer exists.', 'shgi'));
+            }
+        }
+        if ($code !== 200) {
+            return new \WP_Error('shgi_branch_check_failed', __('Could not check the branch. Check repository access and try again.', 'shgi'));
+        }
+        $branchData = json_decode(wp_remote_retrieve_body($branchResponse), true);
+        $commit = $branchData['commit']['sha'] ?? null;
+        if (!is_string($commit) || !preg_match('/^[a-f0-9]{40}$/i', $commit)) {
+            return new \WP_Error('shgi_branch_check_failed', __('Could not check the branch. Check repository access and try again.', 'shgi'));
+        }
+        // Pin the tree and file contents to one revision; branch URLs can be CDN-cached.
+        $auth = self::authenticateRequest("{$apiUrl}/git/trees/{$commit}?recursive=1");
         $response = Helpers::getRestJson($auth[0], $auth[1]);
-        if (is_wp_error($response)) return [];
+        if (is_wp_error($response)) return $response;
+        if (!isset($response['tree']) || !is_array($response['tree']) || !empty($response['truncated'])) {
+            return new \WP_Error('shgi_tree_unavailable', __('Repository files could not be checked completely.', 'shgi'));
+        }
 
         $files = array_values(
             array_filter(
                 $response['tree'],
                 function ($element) use ($folder) {
                     if ($element['type'] !== 'blob') return false;
-                    if (!str_starts_with($element['path'], $folder)) return false;
+                    if ($folder !== '' && strpos($element['path'], $folder) !== 0) return false;
                     $relativePath = substr($element['path'], strlen($folder));
-                    if (str_contains($relativePath, '/')) return false;
-                    return str_ends_with($relativePath, '.php') || str_ends_with($relativePath, 'style.css');
+                    if (strpos($relativePath, '/') !== false) return false;
+                    return substr($relativePath, -4) === '.php' || substr($relativePath, -9) === 'style.css';
                 }
             )
         );
 
-        return array_map(function ($element) use ($folder, $owner, $repo, $branch) {
+        $result = array_map(function ($element) use ($folder, $owner, $repo, $branch, $commit) {
             $url = "https://raw.githubusercontent.com/{$owner}/{$repo}/{$branch}/{$element['path']}";
-            $content = self::fetchFileContent($url);
+            $contentUrl = "https://raw.githubusercontent.com/{$owner}/{$repo}/{$commit}/{$element['path']}";
+            $content = self::fetchFileContent($contentUrl);
             return [
                 'file' => substr($element['path'], strlen($folder)),
                 'fileUrl' => $url,
                 'content' => $content,
             ];
         }, $files);
+        foreach ($result as $file) {
+            if ($file['content'] === null) {
+                return new \WP_Error('shgi_file_unavailable', __('Repository files could not be read. Check access and try again.', 'shgi'));
+            }
+        }
+        return $result;
     }
 
     public static function fetchFileContent($url): ?string

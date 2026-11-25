@@ -54,6 +54,11 @@ export interface IGitPackage extends IGitPackageRaw {
   version: string;
   dir: string;
   headersFile: string;
+  updateAvailable?: boolean;
+  branchListError?: boolean;
+  branchProfiles?: string[];
+  branchStatuses?: Record<string, 'ready' | 'missing' | 'invalid' | 'error'>;
+  branchVersions?: Record<string, string | null>;
 }
 
 export type IGitPackages = Array<IGitPackage>;
