@@ -23,9 +23,10 @@ once using POST with a method-override header. Other errors do not trigger retri
 
 ## Status and requirements
 
-`1.3.4-branches.1` is a prepared release candidate. No public release has been
-published. This repository is an independently maintained source snapshot of the
-original project with subsequent fork changes; it has an independent Git history.
+`1.3.4-branches.1` is publicly available as an installable ZIP on the
+[GitHub Releases page](https://github.com/PawDD/git-installer-branches/releases/tag/v1.3.4-branches.1).
+This repository is an independently maintained source snapshot of the original
+project with subsequent fork changes; it has an independent Git history.
 
 - WordPress 6.1 or newer and PHP 7.4 or newer.
 - PHP ZIP extension, HTTPS access to repository providers, and writable temporary
@@ -38,9 +39,9 @@ original project with subsequent fork changes; it has an independent Git history
 
 ## Install or update
 
-1. Obtain the verified `git-installer-1.3.4-branches.1.zip` prepared from this repo,
-   or build it using the commands below. GitHub's automatic source ZIP is not the
-   installable plugin package.
+1. Download `git-installer-1.3.4-branches.1.zip` from the
+   [public release](https://github.com/PawDD/git-installer-branches/releases/tag/v1.3.4-branches.1).
+   GitHub's automatic source ZIP is not the installable plugin package.
 2. Back up the site and try the package on a development or staging WordPress.
 3. In WordPress, use **Plugins → Add New → Upload Plugin**. When replacing an
    existing Git Installer, confirm replacement of that plugin. The directory and
@@ -139,7 +140,7 @@ the native updater downloaded and installed the fixture plugin.
 
 These are local and synthetic integration results. Live provider credentials,
 additional hosting configurations, multisite and native theme updates have not
-been fully verified for this candidate. The existing build emits bundle-size and
+been fully verified for this release. The existing build emits bundle-size and
 Browserslist warnings. The production dependency audit has no reported
 vulnerabilities after dependency updates; this does not cover all development
 tooling or establish that the plugin has no security issues.

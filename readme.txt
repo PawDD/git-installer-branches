@@ -26,9 +26,13 @@ limited before deployment, with backup restoration on replacement failure.
 The PHP ZIP extension is required. Composer/npm are optional for selected hooks.
 Git Installer itself uses manual ZIP updates; managed packages retain updates.
 
-This is a prepared release candidate. See the repository README for installation,
-verification results, webhook credentials and known limitations:
+Download the installable ZIP from the public GitHub release. See the repository
+README for installation, verification results, webhook credentials and known
+limitations:
 https://github.com/PawDD/git-installer-branches#readme
+
+Release download:
+https://github.com/PawDD/git-installer-branches/releases/tag/v1.3.4-branches.1
 
 == Installation ==
 

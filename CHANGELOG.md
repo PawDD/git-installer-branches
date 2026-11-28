@@ -2,7 +2,8 @@
 
 ## 1.3.4-branches.1
 
-First fork release candidate; publication remains a separate step.
+First public fork release. The installable ZIP and verification files are
+available from the GitHub Releases page.
 
 - Saved GitHub branch profiles, active-branch switching and per-branch versions.
 - Background metadata, active-branch webhooks and HTTP method compatibility.
