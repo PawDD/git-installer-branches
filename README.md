@@ -23,8 +23,8 @@ once using POST with a method-override header. Other errors do not trigger retri
 
 ## Status and requirements
 
-`1.3.4-branches.1` is publicly available as an installable ZIP on the
-[GitHub Releases page](https://github.com/PawDD/git-installer-branches/releases/tag/v1.3.4-branches.1).
+The latest public version is available as an installable ZIP on the
+[GitHub Releases page](https://github.com/PawDD/git-installer-branches/releases/latest).
 This repository is an independently maintained source snapshot of the original
 project with subsequent fork changes; it has an independent Git history.
 
@@ -39,8 +39,8 @@ project with subsequent fork changes; it has an independent Git history.
 
 ## Install or update
 
-1. Download `git-installer-1.3.4-branches.1.zip` from the
-   [public release](https://github.com/PawDD/git-installer-branches/releases/tag/v1.3.4-branches.1).
+1. Download the `git-installer-*.zip` asset from the
+   [latest public release](https://github.com/PawDD/git-installer-branches/releases/latest).
    GitHub's automatic source ZIP is not the installable plugin package.
 2. Back up the site and try the package on a development or staging WordPress.
 3. In WordPress, use **Plugins → Add New → Upload Plugin**. When replacing an
@@ -53,6 +53,13 @@ project with subsequent fork changes; it has an independent Git history.
 Git Installer itself is maintained through manual ZIP updates. Updates of managed
 repository packages remain available from its interface and WordPress updates.
 No upstream automatic self-update should overwrite this fork.
+
+## Remove a repository
+
+Starting with `1.3.4-branches.2`, click the trash icon next to the repository name
+and installed version. The confirmation shows which plugin or theme you selected.
+Clear **delete completely** to remove the Git connection and keep the installed
+files. Leave it selected to delete the installed files as well.
 
 ## Switching and recovery
 
@@ -91,7 +98,8 @@ GitLab and Bitbucket version reads use cached background metadata as well.
 A missing remote branch can be removed as an inactive profile; temporary access
 errors preserve configuration and the last known metadata.
 
-Configure the provider's push webhook with the URL shown for the repository.
+Copy the URL from the repository's **Webhook** field to configure push events.
+The info icon next to the field explains GitHub setup.
 For GitHub, use push events and JSON or form-encoded payloads. Non-push events,
 tags, branch deletions and pushes to inactive branches are ignored. The generated
 webhook URL contains a deployment key: treat it as a credential. The legacy
@@ -187,14 +195,14 @@ Now you are able to select the target folder for your plugin before the installa
 
 Updates are usually done via a REST endpoint:
 
-```php
-`${REST_API}/git-installer/v1/git-packages-deploy/${REPOSITORY_SLUG}/?key=${REPOSITORY_SECRET}`
+```text
+${REST_API}/git-installer/v1/git-packages-update/${REPOSITORY_SLUG}/?key=${REPOSITORY_SECRET}
 ```
 
 This endpoint accepts an additional GET parameter called `ref` which is used for logging.
 
-```php
-`${REST_API}/git-installer/v1/git-packages-deploy/${REPOSITORY_SLUG}/?key=${REPOSITORY_SECRET}&ref=webhook-update`
+```text
+${REST_API}/git-installer/v1/git-packages-update/${REPOSITORY_SLUG}/?key=${REPOSITORY_SECRET}&ref=webhook-update
 ```
 
 If needed, further refferer values can be added via a filter.

@@ -32,7 +32,7 @@ limitations:
 https://github.com/PawDD/git-installer-branches#readme
 
 Release download:
-https://github.com/PawDD/git-installer-branches/releases/tag/v1.3.4-branches.1
+https://github.com/PawDD/git-installer-branches/releases/latest
 
 == Installation ==
 
@@ -40,6 +40,10 @@ https://github.com/PawDD/git-installer-branches/releases/tag/v1.3.4-branches.1
 2. Upload the built git-installer ZIP using the WordPress plugin installer.
 3. Replace an existing Git Installer rather than running another copy alongside it.
 4. Configure the provider and repository, then add GitHub branch profiles.
+
+To remove a repository, click the trash icon beside its name and version.
+In the confirmation, clear "delete completely" to keep the installed files.
+For GitHub webhook setup, copy the URL from the repository's Webhook field.
 
 == Frequently Asked Questions ==
 
