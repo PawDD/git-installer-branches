@@ -3,8 +3,9 @@ import { useForm } from 'react-hook-form';
 import { __, sprintf } from '@wordpress/i18n';
 import { useToast } from '../../../components/toast/toastContext';
 import {
+  Button,
+  ButtonGroup,
   Form,
-  FormControls,
   FormElement,
   FormFeedback,
   InputCheckbox,
@@ -37,19 +38,17 @@ const DeleteRepository: React.FC<{
 
   return modal ? (
     <ShadowBox
-      title={__('delete Repository', 'shgi')}
+      title={__('Delete Repository', 'shgi')}
       close={() => setModal(false)}
       size="small"
     >
-      <p
-        dangerouslySetInnerHTML={{
-          __html: sprintf(
-            __('Are you sure you want to delete the %s "%s"?', 'shgi'),
-            theme ? 'theme' : 'plugin',
-            '<b>' + name + '</b>'
-          ),
-        }}
-      />
+      <p>
+        {sprintf(
+          __('Are you sure you want to delete the %s "%s"?', 'shgi'),
+          theme ? __('theme', 'shgi') : __('plugin', 'shgi'),
+          name
+        )}
+      </p>
       <Form
         onSubmit={form.handleSubmit((data) => {
           setLoadingDelete(true);
@@ -91,12 +90,14 @@ const DeleteRepository: React.FC<{
         {error !== '' && (
           <FormFeedback type={NOTICE_TYPES.ERROR} message={error} />
         )}
-        <FormControls
-          type="submit"
-          loading={loadingDelete}
-          value={__('delete Repository', 'shgi')}
-          align="right"
-        />
+        <ButtonGroup align="right">
+          <Button disabled={loadingDelete} onClick={() => setModal(false)}>
+            {__('Cancel', 'shgi')}
+          </Button>
+          <Button type="submit" buttonType="delete" loading={loadingDelete}>
+            {__('Delete Repository', 'shgi')}
+          </Button>
+        </ButtonGroup>
       </Form>
     </ShadowBox>
   ) : null;

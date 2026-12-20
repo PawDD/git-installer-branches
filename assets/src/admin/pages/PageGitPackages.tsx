@@ -23,7 +23,6 @@ import styles from './PageGitPackages.css';
 import TestForm from './TestForm';
 
 const PageGitPackages = () => {
-  const [deletePicker, setDeletePicker] = React.useState(false);
   const [deleteRepositoryKey, setDeleteRepositoryKey] = React.useState<
     string | null
   >(null);
@@ -136,40 +135,12 @@ const PageGitPackages = () => {
         title={__('Git Repositories', 'shgi')}
         rightContent={
           repositories.length !== 0 && (
-            <div className={styles.repositoryActions}>
-              <Button
-                className={styles.addRepository}
-                buttonType="primary"
-                onClick={() => setAddPackageModal(true)}
-              >
-                {__('add Repository', 'shgi')}
-              </Button>
-              <button
-                type="button"
-                className={styles.deleteRepository}
-                aria-label={__('Delete Repository', 'shgi')}
-                title={__('Delete Repository', 'shgi')}
-                onClick={() =>
-                  repositories.length === 1
-                    ? setDeleteRepositoryKey(repositories[0].key)
-                    : setDeletePicker(true)
-                }
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
-                </svg>
-              </button>
-            </div>
+            <Button
+              className={styles.addRepository}
+              onClick={() => setAddPackageModal(true)}
+            >
+              {__('Add Repository', 'shgi')}
+            </Button>
           )
         }
       >
@@ -178,44 +149,23 @@ const PageGitPackages = () => {
             <p>{__('No repositories have been added yet.', 'shgi')}</p>
             <Button
               className={styles.addRepository}
-              buttonType="primary"
               onClick={() => setAddPackageModal(true)}
             >
-              {__('add Repository', 'shgi')}
+              {__('Add Repository', 'shgi')}
             </Button>
           </div>
         ) : (
-          repositories.map((repo, i) => (
+          repositories.map((repo) => (
             <RepositoryListView
-              key={i}
+              key={repo.key}
               repository={repo}
               setRepositories={setRepositories}
+              onDelete={() => setDeleteRepositoryKey(repo.key)}
               className={styles.repository}
             />
           ))
         )}
       </Card>
-      {deletePicker && (
-        <ShadowBox
-          title={__('Delete Repository', 'shgi')}
-          close={() => setDeletePicker(false)}
-          size="small"
-        >
-          <div className={styles.deleteRepositoryList}>
-            {repositories.map((repo) => (
-              <Button
-                key={repo.key}
-                onClick={() => {
-                  setDeletePicker(false);
-                  setDeleteRepositoryKey(repo.key);
-                }}
-              >
-                {repo.name}
-              </Button>
-            ))}
-          </div>
-        </ShadowBox>
-      )}
       {deleteRepository && (
         <DeleteRepository
           key={deleteRepository.key}
@@ -231,7 +181,7 @@ const PageGitPackages = () => {
       )}
       {addPackageModal && (
         <ShadowBox
-          title={__('add Repository', 'shgi')}
+          title={__('Add Repository', 'shgi')}
           close={() => setAddPackageModal(false)}
           size="medium"
         >

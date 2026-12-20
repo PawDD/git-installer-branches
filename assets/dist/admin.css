@@ -1035,6 +1035,77 @@
       margin-top: 0.4rem;
     }
 
+.RepositoryListView__repositoryHeader--VoxXR {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-gap: 0.75rem;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background-color: #f0f0f1;
+}
+
+.RepositoryListView__repositoryHeader--VoxXR[\:has\(.deleteRepository\:hover\)],
+.RepositoryListView__repositoryHeader--VoxXR[\:has\(.deleteRepository.focus-visible\)] {
+  background-color: #fce8ee;
+  border-color: #eab9c5;
+}
+
+.RepositoryListView__repositoryHeader--VoxXR:has(.RepositoryListView__deleteRepository--KiFJD:hover),
+.RepositoryListView__repositoryHeader--VoxXR:has(.RepositoryListView__deleteRepository--KiFJD.RepositoryListView__focus-visible--NM22A) {
+  background-color: #fce8ee;
+  border-color: #eab9c5;
+}
+
+.RepositoryListView__repositoryHeader--VoxXR[\:has\(.deleteRepository\:hover\)],
+.RepositoryListView__repositoryHeader--VoxXR[\:has\(.deleteRepository\:focus-visible\)] {
+  background-color: #fce8ee;
+  border-color: #eab9c5;
+}
+
+.RepositoryListView__repositoryHeader--VoxXR:has(.RepositoryListView__deleteRepository--KiFJD:hover),
+.RepositoryListView__repositoryHeader--VoxXR:has(.RepositoryListView__deleteRepository--KiFJD:focus-visible) {
+  background-color: #fce8ee;
+  border-color: #eab9c5;
+}
+
+.RepositoryListView__repositoryIdentity--Pg-l3 {
+  min-width: 0;
+  word-wrap: anywhere;
+}
+
+.RepositoryListView__deleteRepository--KiFJD {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #a61b32;
+  cursor: pointer;
+}
+
+.RepositoryListView__deleteRepository--KiFJD:hover {
+    background-color: #f6d2dd;
+    color: #7d1326;
+  }
+
+.RepositoryListView__deleteRepository--KiFJD.RepositoryListView__focus-visible--NM22A {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+.RepositoryListView__deleteRepository--KiFJD:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
 .RepositoryListView__controls---jQXJ {
   display: flex;
   flex-direction: column;
@@ -1287,6 +1358,10 @@
     flex-direction: column;
   }
 
+  .RepositoryListView__infos--DY-zk {
+    width: 100%;
+  }
+
   .RepositoryListView__controls---jQXJ {
     width: 100%;
     flex-basis: auto;
@@ -1407,56 +1482,28 @@ ul.PageGitPackages__tierList--oMq49 li + li {
     margin-top: 0.5em;
   }
 
-.PageGitPackages__repositoryActions---Qd0H {
-  display: flex;
-  align-items: center;
-  grid-gap: 8px;
-  gap: 8px;
+button.PageGitPackages__addRepository--NpXLh {
   width: 220px;
-}
-
-.PageGitPackages__repositoryActions---Qd0H .PageGitPackages__addRepository--NpXLh {
-  flex: 1;
-}
-
-.PageGitPackages__addRepository--NpXLh {
+  max-width: 42vw;
+  border-color: #166534;
+  background-color: #166534;
+  color: #fff;
   font-weight: 700;
+  white-space: normal;
 }
 
-.PageGitPackages__deleteRepository--DkMnn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  flex: 0 0 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: #cc1818;
-  cursor: pointer;
-}
-
-.PageGitPackages__deleteRepository--DkMnn:hover {
-    color: #710d0d;
-    background: #fbeaea;
+button.PageGitPackages__addRepository--NpXLh:hover {
+    background-color: #14532d;
+    border-color: #14532d;
   }
 
-.PageGitPackages__deleteRepository--DkMnn.PageGitPackages__focus-visible--ey58j {
-    outline: 2px solid currentColor;
+button.PageGitPackages__addRepository--NpXLh.PageGitPackages__focus-visible--ey58j {
+    outline: 2px solid #166534;
     outline-offset: 2px;
   }
 
-.PageGitPackages__deleteRepository--DkMnn:focus-visible {
-    outline: 2px solid currentColor;
+button.PageGitPackages__addRepository--NpXLh:focus-visible {
+    outline: 2px solid #166534;
     outline-offset: 2px;
   }
-
-.PageGitPackages__deleteRepositoryList--Wvy1a {
-  display: flex;
-  flex-direction: column;
-  grid-gap: 8px;
-  gap: 8px;
-}
 

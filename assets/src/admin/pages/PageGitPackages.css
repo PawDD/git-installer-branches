@@ -42,48 +42,22 @@ ul.tierList {
   }
 }
 
-.repositoryActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+button.addRepository {
   width: 220px;
-}
-
-.repositoryActions .addRepository {
-  flex: 1;
-}
-
-.addRepository {
+  max-width: 42vw;
+  border-color: #166534;
+  background-color: #166534;
+  color: #fff;
   font-weight: 700;
-}
-
-.deleteRepository {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  flex: 0 0 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: #cc1818;
-  cursor: pointer;
+  white-space: normal;
 
   &:hover {
-    color: #710d0d;
-    background: #fbeaea;
+    background-color: #14532d;
+    border-color: #14532d;
   }
 
   &:focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid #166534;
     outline-offset: 2px;
   }
-}
-
-.deleteRepositoryList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }

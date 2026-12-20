@@ -12,12 +12,14 @@ import RepositoryUpdateLog from './log/RepositoryUpdateLog';
 const RepositoryListView = ({
   repository,
   setRepositories,
+  onDelete,
   className = '',
 }: {
   repository: IGitPackage;
   setRepositories: (
     packages: IGitPackages | ((prevState: IGitPackages) => IGitPackages)
   ) => void;
+  onDelete: () => void;
   className?: string;
 }) => {
   const { addToast } = useToast();
@@ -38,6 +40,10 @@ const RepositoryListView = ({
     'shgi'
   );
   const updateUrl = `${VARS.restPluginBase}git-packages-update/${repository.key}/?key=${repository.deployKey}&ref=webhook-update`;
+  const deleteLabel = sprintf(
+    __('Delete repository: %s', 'shgi'),
+    repository.name
+  );
 
   const updateRepo = (branch = '') => {
     setLoadingUpdate(branch || repository.activeBranch);
@@ -116,12 +122,54 @@ const RepositoryListView = ({
   return (
     <div className={cn(className, styles.root)}>
       <div className={styles.infos}>
-        <h3 className={styles.name}>
-          <Icon icon={repository.provider} className={styles.nameHoster} />
-          {repository.theme ? __('Theme:', 'shgi') + ' ' : ''}
-          {repository.name}
-          {repository.saveAsMustUsePlugin ? ' (MU)' : ''}
-        </h3>
+        <div className={styles.repositoryHeader}>
+          <div className={styles.repositoryIdentity}>
+            <h3 className={styles.name}>
+              <Icon icon={repository.provider} className={styles.nameHoster} />
+              <span>
+                {repository.theme ? __('Theme:', 'shgi') + ' ' : ''}
+                {repository.name}
+                {repository.saveAsMustUsePlugin ? ' (MU)' : ''}
+              </span>
+            </h3>
+            {repository.version !== null && (
+              <p className={styles.version}>
+                {sprintf(__('Version: %s', 'shgi'), repository.version)}
+                <button
+                  type="button"
+                  className={styles.logButton}
+                  onClick={() => setLogModal(true)}
+                >
+                  <Icon
+                    icon="clipboard-text-clock-outline"
+                    className={styles.logButtonIcon}
+                  />
+                </button>
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            className={styles.deleteRepository}
+            aria-label={deleteLabel}
+            title={deleteLabel}
+            onClick={onDelete}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
+            </svg>
+          </button>
+        </div>
         {repository.version === null ? (
           <Notice className={styles.error} type={NOTICE_TYPES.ERROR}>
             {repository.theme
@@ -136,18 +184,6 @@ const RepositoryListView = ({
               setModal={setLogModal}
               modal={logModal}
             />
-            <p className={styles.version}>
-              {sprintf(__('Version: %s', 'shgi'), repository.version)}
-              <button
-                className={styles.logButton}
-                onClick={() => setLogModal(true)}
-              >
-                <Icon
-                  icon="clipboard-text-clock-outline"
-                  className={styles.logButtonIcon}
-                />
-              </button>
-            </p>
             <p className={styles.repo}>
               {repository.baseUrl}{' '}
               <code className={styles.repoBranch}>

@@ -17,6 +17,53 @@
   }
 }
 
+.repositoryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background-color: #f0f0f1;
+}
+
+.repositoryHeader:has(.deleteRepository:hover),
+.repositoryHeader:has(.deleteRepository:focus-visible) {
+  background-color: #fce8ee;
+  border-color: #eab9c5;
+}
+
+.repositoryIdentity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.deleteRepository {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #a61b32;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f6d2dd;
+    color: #7d1326;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
 .controls {
   display: flex;
   flex-direction: column;
@@ -256,6 +303,10 @@
 @media (max-width: 782px) {
   .root {
     flex-direction: column;
+  }
+
+  .infos {
+    width: 100%;
   }
 
   .controls {
