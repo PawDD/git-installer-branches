@@ -1237,7 +1237,6 @@
   grid-gap: 0.4rem;
   gap: 0.4rem;
   margin-top: 1.5rem;
-  max-width: 360px;
 }
 
 .RepositoryListView__addProfile--5xp4i label {
@@ -1245,6 +1244,7 @@
 }
 
 .RepositoryListView__addProfile--5xp4i select {
+  box-sizing: border-box;
   width: 100%;
   max-width: 100%;
 }

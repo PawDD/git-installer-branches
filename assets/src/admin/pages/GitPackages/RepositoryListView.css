@@ -190,7 +190,6 @@
   align-items: stretch;
   gap: 0.4rem;
   margin-top: 1.5rem;
-  max-width: 360px;
 }
 
 .addProfile label {
@@ -198,6 +197,7 @@
 }
 
 .addProfile select {
+  box-sizing: border-box;
   width: 100%;
   max-width: 100%;
 }

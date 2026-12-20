@@ -8,6 +8,8 @@
 - Give each repository header a gray background and highlight it in pink when
   the delete button is hovered or focused. Make Add Repository green and give
   it the full width of the header action area.
+- Match the width of the branch selector and Add branch profile button to the
+  repository header.
 
 ## 1.3.4-branches.1
 
