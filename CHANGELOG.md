@@ -12,6 +12,7 @@
   repository header.
 - Shorten the webhook label, expand the URL field and align the copy button
   with the right edge of the branch selector.
+- Show webhook setup help when the info button is hovered or focused.
 
 ## 1.3.4-branches.1
 

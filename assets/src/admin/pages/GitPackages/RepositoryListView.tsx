@@ -204,14 +204,23 @@ const RepositoryListView = ({
             )}
             <p className={styles.webhookUpdate}>
               {repository.provider === 'github' && (
-                <button
-                  type="button"
-                  className={styles.webhookInfo}
-                  title={webhookHint}
-                  aria-label={webhookHint}
-                >
-                  <span aria-hidden="true">i</span>
-                </button>
+                <React.Fragment>
+                  <button
+                    type="button"
+                    className={styles.webhookInfo}
+                    aria-label={__('Webhook help', 'shgi')}
+                    aria-describedby={`${repository.key}-webhook-help`}
+                  >
+                    <span aria-hidden="true">i</span>
+                  </button>
+                  <span
+                    id={`${repository.key}-webhook-help`}
+                    className={styles.webhookTooltip}
+                    role="tooltip"
+                  >
+                    {webhookHint}
+                  </span>
+                </React.Fragment>
               )}
               <label htmlFor={`${repository.key}-webhook-url`}>
                 {__('Webhook:', 'shgi')}

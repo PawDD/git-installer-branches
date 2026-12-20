@@ -1255,6 +1255,7 @@
 }
 
 .RepositoryListView__webhookUpdate--Ot0f3 {
+  position: relative;
   font-size: 0.7rem;
   display: flex;
   align-items: center;
@@ -1277,7 +1278,7 @@
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  cursor: help;
+  cursor: default;
 }
 
 .RepositoryListView__webhookInfo--giAeq.RepositoryListView__focus-visible--NM22A {
@@ -1289,6 +1290,36 @@
     outline: 2px solid #2271b1;
     outline-offset: 2px;
   }
+
+[dir="ltr"] .RepositoryListView__webhookTooltip--9ZZdM {
+  left: 0;
+}
+
+[dir="rtl"] .RepositoryListView__webhookTooltip--9ZZdM {
+  right: 0;
+}
+
+.RepositoryListView__webhookTooltip--9ZZdM {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background-color: #1d2327;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  visibility: hidden;
+}
+
+.RepositoryListView__webhookInfo--giAeq:hover + .RepositoryListView__webhookTooltip--9ZZdM,
+.RepositoryListView__webhookInfo--giAeq:focus + .RepositoryListView__webhookTooltip--9ZZdM,
+.RepositoryListView__webhookTooltip--9ZZdM:hover {
+  visibility: visible;
+}
 
 .RepositoryListView__webhookUpdateInput--8bGVT {
   flex: 1 1 0;

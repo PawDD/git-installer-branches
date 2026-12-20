@@ -208,6 +208,7 @@
 }
 
 .webhookUpdate {
+  position: relative;
   font-size: 0.7rem;
   display: flex;
   align-items: center;
@@ -229,12 +230,35 @@
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  cursor: help;
+  cursor: default;
 
   &:focus-visible {
     outline: 2px solid #2271b1;
     outline-offset: 2px;
   }
+}
+
+.webhookTooltip {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  top: 100%;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background-color: #1d2327;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  visibility: hidden;
+}
+
+.webhookInfo:hover + .webhookTooltip,
+.webhookInfo:focus + .webhookTooltip,
+.webhookTooltip:hover {
+  visibility: visible;
 }
 
 .webhookUpdateInput {
