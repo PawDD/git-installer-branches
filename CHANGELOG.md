@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.4-branches.3
+## 1.3.4-branches.2
 
 - Move the delete action into each repository's name and version panel. The
   confirmation names the selected repository and lets the user choose whether
@@ -10,6 +10,8 @@
   it the full width of the header action area.
 - Match the width of the branch selector and Add branch profile button to the
   repository header.
+- Shorten the webhook label, expand the URL field and align the copy button
+  with the right edge of the branch selector.
 
 ## 1.3.4-branches.1
 

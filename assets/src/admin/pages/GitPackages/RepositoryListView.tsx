@@ -44,6 +44,7 @@ const RepositoryListView = ({
     __('Delete repository: %s', 'shgi'),
     repository.name
   );
+  const copyWebhookLabel = __('Copy webhook link', 'shgi');
 
   const updateRepo = (branch = '') => {
     setLoadingUpdate(branch || repository.activeBranch);
@@ -212,8 +213,11 @@ const RepositoryListView = ({
                   <span aria-hidden="true">i</span>
                 </button>
               )}
-              {__('Webhook Update URL', 'shgi')}:
+              <label htmlFor={`${repository.key}-webhook-url`}>
+                {__('Webhook:', 'shgi')}
+              </label>
               <input
+                id={`${repository.key}-webhook-url`}
                 className={styles.webhookUpdateInput}
                 value={updateUrl}
                 type="text"
@@ -221,6 +225,7 @@ const RepositoryListView = ({
               />
               {Boolean(navigator.clipboard) && (
                 <button
+                  type="button"
                   className={styles.copyButton}
                   onClick={() => {
                     addToast({
@@ -232,9 +237,10 @@ const RepositoryListView = ({
                     });
                     navigator.clipboard.writeText(updateUrl);
                   }}
-                  title="Copy"
+                  title={copyWebhookLabel}
+                  aria-label={copyWebhookLabel}
                 >
-                  <Icon icon="copy" />
+                  <Icon icon="copy" aria-hidden="true" />
                 </button>
               )}
             </p>
