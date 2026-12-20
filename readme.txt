@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/SayHelloGmbH/
 License: MIT
 Tags: Git, Github, Gitlab, Bitbucket
 Tested up to: 7.1.3
-Stable tag: 1.3.4-branches.1
+Stable tag: 1.3.4-branches.3
 Requires at least: 6.1
 Requires PHP: 7.4
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.4-branches.3
+
+- Move the delete action into each repository's name and version panel. The
+  confirmation names the selected repository and lets the user choose whether
+  to remove its installed files.
+- Give each repository header a gray background and highlight it in pink when
+  the delete button is hovered or focused. Make Add Repository green and give
+  it the full width of the header action area.
+
 ## 1.3.4-branches.1
 
 First public fork release. The installable ZIP and verification files are

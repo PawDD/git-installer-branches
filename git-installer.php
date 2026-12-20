@@ -6,7 +6,7 @@ Plugin URI: https://github.com/PawDD/git-installer-branches
 Description: Install and update WordPress plugins and themes from Git repositories, with saved GitHub branch profiles.
 Author: Nico Martin; fork maintained by PawDD
 Author URI: https://nico.dev
-Version: 1.3.4-branches.1
+Version: 1.3.4-branches.3
 Text Domain: shgi
 Domain Path: /languages
 Requires at least: 6.1
